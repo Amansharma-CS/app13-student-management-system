@@ -1,4 +1,5 @@
-from PyQt6.QtWidgets import QApplication, QLabel, QWidget, QGridLayout, QLineEdit, QLayout, QPushButton, QMainWindow
+from PyQt6.QtWidgets import QApplication, QLabel, QWidget, QGridLayout, QLineEdit, QLayout, QPushButton, QMainWindow, \
+    QTabWidget, QTableWidget
 from PyQt6.QtGui import QAction
 import sys
 
@@ -15,6 +16,15 @@ class MainWindow(QMainWindow):
 
         about_action = QAction("About",self)
         help_menu_item.addAction(about_action)
+
+        self.table = QTableWidget()
+        self.table.setColumnCount(4)
+        self.table.setHorizontalHeaderLabels(("Id", "Name", "Class", "Mobile"))
+        self.setCentralWidget(self.table)
+
+
+    def load_data(self):
+        self.table
 
 
 
