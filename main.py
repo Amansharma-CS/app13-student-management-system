@@ -1,8 +1,11 @@
 from PyQt6.QtWidgets import QApplication, QLabel, QWidget, QGridLayout, QLineEdit, QLayout, QPushButton, QMainWindow, \
-    QTabWidget, QTableWidget, QTableWidgetItem
+    QTabWidget, QTableWidget, QTableWidgetItem, QDialog, QVBoxLayout, QComboBox
 from PyQt6.QtGui import QAction
 import sys
 import sqlite3
+
+from adodbapi.schema_table import names
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -13,6 +16,7 @@ class MainWindow(QMainWindow):
         help_menu_item = self.menuBar().addMenu("&Help")
 
         add_student_action = QAction("Add Student", self) #action are actually the sublist which comes when we click a button
+        add_student_action.triggered.connect(self.insert)
         file_menu_item.addAction(add_student_action)
 
         about_action = QAction("About",self)
@@ -36,12 +40,59 @@ class MainWindow(QMainWindow):
 
         connection.close()
 
+    def insert(self):
+        dialog = InsertDialog()
+        dialog.exec()
 
 
+class InsertDialog(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("insert Student data")
+        self.setFixedWidth(300)
+        self.setFixedHeight(300)
+
+        layout = QVBoxLayout()
+
+        # Add a student name widget
+        self.student_name = QLineEdit()
+        self.student_name.setPlaceholderText("Name")
+        layout.addWidget(self.student_name)
+
+        # Add a student course widget
+        self.course_name = QComboBox()
+        courses = ["Biology", "Math", "Astronomy", "Physic"]
+        self.course_name.addItems(courses)
+        layout.addWidget(self.course_name)
+
+        # Add student mobile number
+        self.mobile_no = QLineEdit()
+        self.mobile_no.setPlaceholderText("Mobile No.")
+        layout.addWidget(self.mobile_no)
+
+        # submit button
+        self.button = QPushButton("Submit")
+        self.button.clicked.connect(self.add_student)
+        layout.addWidget(self.button)
+
+        self.setLayout(layout)
+
+    def add_student(self):
+        name = self.student_name.text()
+        course = self.course_name.itemText(self.course_name.currentIndex())
+        mobile = self.mobile_no.text()
+        connection = sqlite3.connect("database.db")
+        cursor = connection.cursor()
+        cursor.execute("INSERT INTO students (name, course, mobile) VALUES (?, ?, ?)",
+                       (name, course, mobile))
+        connection.commit()
+        cursor.close()
+        connection.close()
+        main_window.load_data()
 app = QApplication(sys.argv)
-age_calculator = MainWindow()
-age_calculator.show()
-age_calculator.load_data()
+main_window = MainWindow()
+main_window.show()
+main_window.load_data()
 sys.exit(app.exec())
 
 
