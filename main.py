@@ -86,7 +86,39 @@ class MainWindow(QMainWindow):
         dialog.exec()
 
 class EditDialog(QDialog):
-    pass
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Update Student data")
+        self.setFixedWidth(300)
+        self.setFixedHeight(300)
+
+        layout = QVBoxLayout()
+
+        # get student  name from selected row
+        index = main_window.table.currentRow()
+        student_name = main_window.table.item(index,1).text()
+        # Add a student name widget
+        self.student_name = QLineEdit(student_name)
+        self.student_name.setPlaceholderText("Name")
+        layout.addWidget(self.student_name)
+
+        # Add a student course widget
+        self.course_name = QComboBox()
+        courses = ["Biology", "Math", "Astronomy", "Physic"]
+        self.course_name.addItems(courses)
+        layout.addWidget(self.course_name)
+
+        # Add student mobile number
+        self.mobile_no = QLineEdit()
+        self.mobile_no.setPlaceholderText("Mobile No.")
+        layout.addWidget(self.mobile_no)
+
+        # submit button
+        self.button = QPushButton("Submit")
+        self.button.clicked.connect(self.add_student)
+        layout.addWidget(self.button)
+
+        self.setLayout(layout)
 
 
 class DeleteDialog(QDialog):
@@ -120,10 +152,13 @@ class InsertDialog(QDialog):
 
         # submit button
         self.button = QPushButton("Submit")
-        self.button.clicked.connect(self.add_student)
+        self.button.clicked.connect(self.update_student)
         layout.addWidget(self.button)
 
         self.setLayout(layout)
+
+    def update_student(self):
+        pass
 
     def add_student(self):
         name = self.student_name.text()
