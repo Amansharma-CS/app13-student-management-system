@@ -1,26 +1,32 @@
 from PyQt6.QtWidgets import QApplication, QLabel, QWidget, QGridLayout, QLineEdit, QLayout, QPushButton, QMainWindow, \
-    QTabWidget, QTableWidget, QTableWidgetItem, QDialog, QVBoxLayout, QComboBox
-from PyQt6.QtGui import QAction
+    QTabWidget, QTableWidget, QTableWidgetItem, QDialog, QVBoxLayout, QComboBox, QToolBar
+from PyQt6.QtGui import QAction, QIcon
 import sys
 import sqlite3
-
-from adodbapi.schema_table import names
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Student Management System")
+        self.setMinimumSize(800,600)
 
         file_menu_item = self.menuBar().addMenu("&File")
         help_menu_item = self.menuBar().addMenu("&Help")
+        edit_menu_item = self.menuBar().addMenu("&Edit")
 
-        add_student_action = QAction("Add Student", self) #action are actually the sublist which comes when we click a button
+
+        add_student_action = QAction(QIcon("icons/add.png"),"Add Student", self) #action are actually the sublist which comes when we click a button
         add_student_action.triggered.connect(self.insert)
         file_menu_item.addAction(add_student_action)
 
         about_action = QAction("About",self)
         help_menu_item.addAction(about_action)
+        about_action.setMenuRole(QAction.MenuRole.AboutRole)
+
+        search_action = QAction(QIcon("icons/search.png"),"Search",self)
+        edit_menu_item.addAction(search_action)
+
 
         self.table = QTableWidget()
         self.table.setColumnCount(4)
@@ -28,6 +34,12 @@ class MainWindow(QMainWindow):
         self.table.verticalHeader().setVisible(False) # it will hide the extra indexing
         self.setCentralWidget(self.table)
 
+        # create toolbar and toolbar element
+        toolbar = QToolBar()
+        toolbar.setMovable(True)
+        self.addToolBar(toolbar)
+        toolbar.addAction(add_student_action)
+        toolbar.addAction(search_action)
 
     def load_data(self):
         connection = sqlite3.connect("database.db")
